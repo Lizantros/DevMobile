@@ -15,6 +15,7 @@ export default class Matrix2D {
     }
   }
 
+  // Non utilisée dans le projet : Automaton remplit la grille avec sa propre méthode (probabilité).
   randomizeInt(min, max) {
     for (let row = 0; row < this.rows; row++) {
       for (let col = 0; col < this.cols; col++) {
@@ -61,6 +62,7 @@ export default class Matrix2D {
     return indexes;
   }
 
+  // Non utilisée dans le projet : Automaton compte ses voisines vivantes avec filter().
   count(indexes, val) {
     let count = 0;
     for (const [row, col] of indexes) {
@@ -71,6 +73,7 @@ export default class Matrix2D {
     return count;
   }
 
+  // Non utilisée dans le projet : la taille de la grille est fixée une fois pour toutes à l'initialisation.
   resize(newRows, newCols, val = 0) {
     const newMatrix = [];
 
