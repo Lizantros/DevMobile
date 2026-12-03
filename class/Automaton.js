@@ -48,16 +48,19 @@ export default class Automaton {
     return this.matrix;
   }
 
+  // Non utilisée dans le projet : il n'y a pas de menu pour afficher la règle.
   getRules() {
     return `B${[...this.birth].join("")}/S${[...this.survival].join("")}`;
   }
 
+  // Non utilisée dans le projet : la règle B678/S345678 est donnée au constructeur (birth, survival).
   setRules(rules) {
     const [birth, survival] = rules.toUpperCase().split("/");
     this.birth = new Set([...birth.slice(1)].map(Number));
     this.survival = new Set([...survival.slice(1)].map(Number));
   }
 
+  // Non utilisée dans le projet : la taille de la grille est fixée une fois pour toutes à la création.
   resize(rows, cols) {
     this.rows = rows;
     this.cols = cols;
