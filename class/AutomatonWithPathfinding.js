@@ -1,6 +1,16 @@
 import Automaton from "./Automaton.js";
+import { randomInt } from "../lib/math.js";
 
 export default class AutomatonWithPathfinding extends Automaton {
+
+  getRandomWalkableCell() {
+    const walkableCells = [];
+    this.matrix.forEach((row, col) => {
+      if (this.isWalkable(row, col)) walkableCells.push({ row, col });
+    });
+    if (walkableCells.length === 0) return null;
+    return walkableCells[randomInt(0, walkableCells.length - 1)];
+  }
 
   isWalkable(row, col) {
     return this.matrix.isValidIndex(row, col) && this.isAlive(row, col);
