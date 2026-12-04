@@ -43,6 +43,14 @@ export default class AutomatonRenderer2D {
     });
   }
 
+  // Adaptation : conversion position canvas -> cellule (peut être hors grille, à tester avec isWalkable).
+  getCellAt(x, y) {
+    return {
+      row: Math.floor(y / this.cellSize),
+      col: Math.floor(x / this.cellSize),
+    };
+  }
+
   draw() {
     this.automaton.getMatrix2D().forEach((row, col) => {
       const x = col * this.cellSize;

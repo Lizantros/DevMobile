@@ -1,6 +1,7 @@
 import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
 import AutomatonRenderer2D from "./class/AutomatonRenderer2D.js";
 import Circle from "./class/Circle.js";
+import PointerCell from "./class/PointerCell.js";
 
 /* Init canvas */
 const canvas = document.querySelector("canvas");
@@ -39,6 +40,27 @@ const circle = new Circle({
   color: 'white',
 });
 
+/* Destination (marqueur vert si on peut l'atteindre, rouge sinon) */
+let destinationMarker = null;
+
+function onCellPressed(cell) {
+  if (!automaton.isWalkable(cell.row, cell.col)) return;   // hors grille ou mur : on ignore
+
+  automaton.flowFieldTo(cell.row, cell.col);
+  const isAtDestination = cell.row === circleCell.row && cell.col === circleCell.col;
+  const hasPath = automaton.flowMap[circleCell.row][circleCell.col] !== false;
+
+  destinationMarker = new Circle({
+    position: automatonRenderer.getCellCenter(cell),
+    radius: cellSize * 0.45,
+    color: isAtDestination || hasPath ? 'limegreen' : 'red',
+    opacity: 0.7,
+  });
+  // étape 7 : si hasPath, lancer le déplacement du cercle
+}
+
+new PointerCell({ canvas, renderer: automatonRenderer, onCellPressed });
+
 /* Main Loop (tick, render and loop management) */
 function tickUpdate(dt) {
   // les tweens viendront ici (étape 7)
@@ -46,6 +68,7 @@ function tickUpdate(dt) {
 
 function tickRender(t) {
   automatonRenderer.redraw();
+  destinationMarker?.draw(ctx);
   circle.draw(ctx);
 }
 
