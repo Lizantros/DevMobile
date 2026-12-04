@@ -1,3 +1,5 @@
+import Vector2D from "./Vector2D.js";
+
 export default class AutomatonRenderer2D {
 
   constructor({automaton, ctx, cellSize = 10, colorAlive = 'tomato', colorDead = '#000000'}) {
@@ -31,6 +33,14 @@ export default class AutomatonRenderer2D {
       Math.floor(this.ctx.canvas.clientWidth / this.cellSize)
     );
     this.redraw();
+  }
+
+  // Adaptation : conversion cellule -> position canvas (centre de la case).
+  getCellCenter({ row, col }) {
+    return new Vector2D({
+      x: (col + 0.5) * this.cellSize,
+      y: (row + 0.5) * this.cellSize,
+    });
   }
 
   draw() {
