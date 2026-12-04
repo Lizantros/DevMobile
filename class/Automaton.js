@@ -11,10 +11,12 @@ export default class Automaton {
     this.survival = new Set(survival);
 
     this.matrix = new Matrix2D(this.rows, this.cols);
-    this.addRandomLive();
+    this.randomize();
   }
 
-  addRandomLive() {
+  // Adaptation : remplace addRandomLive() ; la probabilité peut être donnée en paramètre (énoncé : randomize(0.55)).
+  randomize(aliveProbability = this.aliveProbability) {
+    this.aliveProbability = aliveProbability;
     this.matrix.forEach((row, col) => {
       const isDead = Math.random() >= this.aliveProbability;
       this.matrix.set(row, col, isDead ? 0 : 1);
@@ -65,7 +67,7 @@ export default class Automaton {
     this.rows = rows;
     this.cols = cols;
     this.matrix = new Matrix2D(rows, cols);
-    this.addRandomLive();
+    this.randomize();
   }
 
 }
