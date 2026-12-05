@@ -1,13 +1,16 @@
 import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
 import AutomatonRenderer2D from "./class/AutomatonRenderer2D.js";
 import Circle from "./class/Circle.js";
+import PathFollower from "./class/PathFollower.js";
 import PointerCell from "./class/PointerCell.js";
+import Tweens from "./class/Tweens.js";
 
-/* Init canvas */
+/* Init canvas and tween manager */
 const canvas = document.querySelector("canvas");
 const ctx = canvas.getContext("2d");
 ctx.canvas.width = ctx.canvas.clientWidth;
 ctx.canvas.height = ctx.canvas.clientHeight;
+const tweens = new Tweens();
 
 /* Init terrain (cavernes B678/S345678, calculé une seule fois) */
 const cellSize = 20;
@@ -28,25 +31,34 @@ function generateTerrain() {
 }
 
 /* Init cercle (sur une case libre ; si le terrain n'en a aucune, on en génère un autre) */
-let circleCell;
+let startCell;
 do {
   generateTerrain();
-  circleCell = automaton.getRandomWalkableCell();
-} while (circleCell === null);
+  startCell = automaton.getRandomWalkableCell();
+} while (startCell === null);
 
 const circle = new Circle({
-  position: automatonRenderer.getCellCenter(circleCell),
+  position: automatonRenderer.getCellCenter(startCell),
   radius: cellSize * 0.35,
   color: 'white',
+});
+const pathFollower = new PathFollower({
+  circle,
+  cell: startCell,
+  automaton,
+  renderer: automatonRenderer,
+  tweens,
 });
 
 /* Destination (marqueur vert si on peut l'atteindre, rouge sinon) */
 let destinationMarker = null;
 
 function onCellPressed(cell) {
+  if (pathFollower.isMoving()) return;                      // pendant le trajet : on ignore
   if (!automaton.isWalkable(cell.row, cell.col)) return;   // hors grille ou mur : on ignore
 
   automaton.flowFieldTo(cell.row, cell.col);
+  const circleCell = pathFollower.cell;
   const isAtDestination = cell.row === circleCell.row && cell.col === circleCell.col;
   const hasPath = automaton.flowMap[circleCell.row][circleCell.col] !== false;
 
@@ -56,14 +68,15 @@ function onCellPressed(cell) {
     color: isAtDestination || hasPath ? 'limegreen' : 'red',
     opacity: 0.7,
   });
-  // étape 7 : si hasPath, lancer le déplacement du cercle
+
+  if (hasPath) pathFollower.followFlow();
 }
 
 new PointerCell({ canvas, renderer: automatonRenderer, onCellPressed });
 
 /* Main Loop (tick, render and loop management) */
 function tickUpdate(dt) {
-  // les tweens viendront ici (étape 7)
+  tweens.update(dt);
 }
 
 function tickRender(t) {
