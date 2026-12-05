@@ -1,6 +1,7 @@
 import AutomatonWithPathfinding from "./class/AutomatonWithPathfinding.js";
 import AutomatonRenderer2D from "./class/AutomatonRenderer2D.js";
 import Circle from "./class/Circle.js";
+import FlowRenderer from "./class/FlowRenderer.js";
 import PathFollower from "./class/PathFollower.js";
 import PointerCell from "./class/PointerCell.js";
 import Tweens from "./class/Tweens.js";
@@ -24,6 +25,7 @@ const automaton = new AutomatonWithPathfinding({
   survival: [3, 4, 5, 6, 7, 8],
 });
 const automatonRenderer = new AutomatonRenderer2D({ automaton, ctx, cellSize });
+const flowRenderer = new FlowRenderer({ automaton, renderer: automatonRenderer, ctx });
 
 function generateTerrain() {
   automaton.randomize(0.55);
@@ -42,6 +44,7 @@ const circle = new Circle({
   radius: cellSize * 0.35,
   color: 'white',
 });
+
 const pathFollower = new PathFollower({
   circle,
   cell: startCell,
@@ -81,6 +84,7 @@ function tickUpdate(dt) {
 
 function tickRender(t) {
   automatonRenderer.redraw();
+  flowRenderer.draw();
   destinationMarker?.draw(ctx);
   circle.draw(ctx);
 }
