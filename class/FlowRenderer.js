@@ -27,15 +27,17 @@ export default class FlowRenderer {
     const center = this.renderer.getCellCenter(cell);
     const target = this.renderer.getCellCenter(next);
     const length = Math.hypot(target.x - center.x, target.y - center.y);
+    // Direction ramenée à une longueur de 1 : vers la droite (1, 0), en diagonale (0.71, 0.71)
     const dirX = (target.x - center.x) / length;
     const dirY = (target.y - center.y) / length;
     const size = this.renderer.cellSize;
 
     this.ctx.beginPath();
-    ARROW_SHAPE.forEach(([along, side], index) => {
+    ARROW_SHAPE.forEach(([along, side]) => {
+      // On avance de `along` dans la direction, et on se décale de `side` sur la perpendiculaire (-dirY, dirX)
       const x = center.x + (along * dirX - side * dirY) * size;
       const y = center.y + (along * dirY + side * dirX) * size;
-      index === 0 ? this.ctx.moveTo(x, y) : this.ctx.lineTo(x, y);
+      this.ctx.lineTo(x, y);
     });
     this.ctx.closePath();
     this.ctx.fill();
